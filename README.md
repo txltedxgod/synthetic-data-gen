@@ -1,5 +1,7 @@
 # 🧪 Privacy-Preserving Tabular Synthetic Data Generator
 
+[English](README.md) · [Українська](README.uk.md)
+
 [![CI](https://github.com/txltedxgod/synthetic-data-gen/actions/workflows/ci.yml/badge.svg)](https://github.com/txltedxgod/synthetic-data-gen/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12-blue.svg)](https://www.python.org/)
 [![Differential Privacy](https://img.shields.io/badge/privacy-(%CE%B5%2C%20%CE%B4)--DP-success.svg)](https://en.wikipedia.org/wiki/Differential_privacy)
