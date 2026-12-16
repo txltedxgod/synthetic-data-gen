@@ -1,6 +1,7 @@
 """Unit tests for TabularSynthesizer with Differential Privacy."""
 
 import numpy as np
+
 from synth.generator import (
     SyntheticDataGenerator,
     TabularSynthesizer,
