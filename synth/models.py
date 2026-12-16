@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 from enum import Enum
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any
+
 from pydantic import BaseModel, Field
 
 
@@ -16,19 +17,19 @@ class ColumnType(str, Enum):
 class ColumnSpec(BaseModel):
     name: str
     col_type: ColumnType
-    bounds: Optional[Tuple[float, float]] = None
-    categories: Optional[List[str]] = None
+    bounds: tuple[float, float] | None = None
+    categories: list[str] | None = None
 
 
 class SynthesizeRequest(BaseModel):
-    records: List[Dict[str, Any]] = Field(..., min_length=1, description="Source tabular records")
-    columns: Optional[List[ColumnSpec]] = Field(
+    records: list[dict[str, Any]] = Field(..., min_length=1, description="Source tabular records")
+    columns: list[ColumnSpec] | None = Field(
         default=None, description="Optional explicit column schemas"
     )
     sample_size: int = Field(default=50, ge=1, le=100000, description="Number of synthetic rows to generate")
     epsilon: float = Field(default=1.0, gt=0, le=50.0, description="Privacy budget epsilon")
     delta: float = Field(default=1e-5, ge=0.0, lt=1.0, description="Privacy budget delta (0 for pure DP)")
-    random_seed: Optional[int] = Field(default=None, description="Deterministic PRNG seed")
+    random_seed: int | None = Field(default=None, description="Deterministic PRNG seed")
 
 
 class PrivacyReport(BaseModel):
@@ -40,19 +41,19 @@ class PrivacyReport(BaseModel):
 
 
 class SynthesizeResponse(BaseModel):
-    records: List[Dict[str, Any]]
+    records: list[dict[str, Any]]
     sample_size: int
     privacy_report: PrivacyReport
     generation_time_ms: float
 
 
 class EvaluateRequest(BaseModel):
-    real_records: List[Dict[str, Any]] = Field(..., min_length=2)
-    synthetic_records: List[Dict[str, Any]] = Field(..., min_length=2)
+    real_records: list[dict[str, Any]] = Field(..., min_length=2)
+    synthetic_records: list[dict[str, Any]] = Field(..., min_length=2)
 
 
 class EvaluateResponse(BaseModel):
-    marginal_divergences: Dict[str, float] = Field(
+    marginal_divergences: dict[str, float] = Field(
         description="Per-column divergence (Wasserstein or Total Variation Distance)"
     )
     correlation_error: float = Field(

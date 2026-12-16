@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import time
+
 from fastapi import FastAPI, HTTPException
+
 from synth.evaluator import FidelityEvaluator
 from synth.generator import TabularSynthesizer
 from synth.models import (
@@ -53,8 +55,8 @@ def synthesize_data(request: SynthesizeRequest):
             sample_size=request.sample_size,
             random_seed=request.random_seed,
         )
-    except Exception as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     elapsed_ms = (time.perf_counter() - start_time) * 1000.0
 
@@ -82,8 +84,8 @@ def evaluate_fidelity(request: EvaluateRequest):
             real_records=request.real_records,
             synthetic_records=request.synthetic_records,
         )
-    except Exception as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
 @app.get("/api/v1/privacy/budget", response_model=PrivacyReport)

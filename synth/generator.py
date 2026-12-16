@@ -2,14 +2,14 @@
 
 from __future__ import annotations
 
-import time
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any
+
 import numpy as np
 
 from synth.models import ColumnSpec, ColumnType
 from synth.privacy import (
-    LaplaceMechanism,
     GaussianMechanism,
+    LaplaceMechanism,
     PrivacyBudget,
     clip_bounds,
 )
@@ -27,8 +27,7 @@ def _ensure_positive_semidefinite(
     # Re-symmetrize and ensure non-negative diagonal
     psd = (psd + psd.T) / 2.0
     for i in range(psd.shape[0]):
-        if psd[i, i] < min_eigenvalue:
-            psd[i, i] = min_eigenvalue
+        psd[i, i] = max(psd[i, i], min_eigenvalue)
     return psd
 
 
@@ -39,25 +38,25 @@ class TabularSynthesizer:
     continuous numerical attributes via DP-perturbed multivariate Gaussian covariance.
     """
 
-    def __init__(self, budget: Optional[PrivacyBudget] = None) -> None:
+    def __init__(self, budget: PrivacyBudget | None = None) -> None:
         self.budget = budget or PrivacyBudget(total_epsilon=50.0, total_delta=1e-3)
-        self.columns: List[ColumnSpec] = []
-        self._categorical_dist: Dict[str, Tuple[List[str], np.ndarray]] = {}
-        self._numeric_cols: List[str] = []
+        self.columns: list[ColumnSpec] = []
+        self._categorical_dist: dict[str, tuple[list[str], np.ndarray]] = {}
+        self._numeric_cols: list[str] = []
         self._numeric_means: np.ndarray = np.array([])
         self._numeric_cov: np.ndarray = np.array([[]])
-        self._numeric_bounds: Dict[str, Tuple[float, float]] = {}
+        self._numeric_bounds: dict[str, tuple[float, float]] = {}
         self._is_fitted: bool = False
 
     def _infer_column_spec(
-        self, records: List[Dict[str, Any]]
-    ) -> List[ColumnSpec]:
+        self, records: list[dict[str, Any]]
+    ) -> list[ColumnSpec]:
         """Infer column schema types, categories, and bounds from input data."""
         if not records:
             return []
 
         col_names = list(records[0].keys())
-        specs: List[ColumnSpec] = []
+        specs: list[ColumnSpec] = []
 
         for name in col_names:
             values = [r[name] for r in records if r.get(name) is not None]
@@ -65,7 +64,7 @@ class TabularSynthesizer:
                 specs.append(ColumnSpec(name=name, col_type=ColumnType.CATEGORICAL))
                 continue
 
-            first_val = values[0]
+            values[0]
             is_int = all(isinstance(v, (int, np.integer)) and not isinstance(v, bool) for v in values)
             is_float = all(
                 isinstance(v, (int, float, np.floating, np.integer)) and not isinstance(v, bool)
@@ -99,7 +98,7 @@ class TabularSynthesizer:
                     )
                 )
             else:
-                str_cats = sorted(list({str(v) for v in values}))
+                str_cats = sorted({str(v) for v in values})
                 specs.append(
                     ColumnSpec(
                         name=name,
@@ -112,12 +111,12 @@ class TabularSynthesizer:
 
     def fit(
         self,
-        records: List[Dict[str, Any]],
-        columns: Optional[List[ColumnSpec]] = None,
+        records: list[dict[str, Any]],
+        columns: list[ColumnSpec] | None = None,
         epsilon: float = 1.0,
         delta: float = 1e-5,
-        random_seed: Optional[int] = None,
-    ) -> "TabularSynthesizer":
+        random_seed: int | None = None,
+    ) -> TabularSynthesizer:
         """Fit synthesizer to input records under differential privacy guarantees.
 
         Args:
@@ -163,7 +162,7 @@ class TabularSynthesizer:
             eps_per_cat = eps_cat / len(cat_specs)
             for spec in cat_specs:
                 vals = [str(r.get(spec.name, "")) for r in records]
-                categories = spec.categories or sorted(list(set(vals)))
+                categories = spec.categories or sorted(set(vals))
                 if not categories:
                     categories = ["default"]
 
@@ -252,8 +251,8 @@ class TabularSynthesizer:
     def generate(
         self,
         sample_size: int = 50,
-        random_seed: Optional[int] = None,
-    ) -> List[Dict[str, Any]]:
+        random_seed: int | None = None,
+    ) -> list[dict[str, Any]]:
         """Synthesize tabular records from fitted differentially private models.
 
         Args:
@@ -266,7 +265,7 @@ class TabularSynthesizer:
             raise ValueError(f"sample_size must be positive, got {sample_size}")
 
         rng = np.random.default_rng(random_seed)
-        rows: List[Dict[str, Any]] = [{} for _ in range(sample_size)]
+        rows: list[dict[str, Any]] = [{} for _ in range(sample_size)]
 
         # Sample Categorical Features
         for col_name, (cats, probs) in self._categorical_dist.items():
@@ -298,7 +297,7 @@ class TabularSynthesizer:
                 for row_idx in range(sample_size):
                     val = float(col_data[row_idx])
                     if spec.col_type == ColumnType.NUMERICAL_INT:
-                        rows[row_idx][col_name] = int(round(val))
+                        rows[row_idx][col_name] = round(val)
                     else:
                         rows[row_idx][col_name] = round(val, 4)
 
@@ -307,12 +306,12 @@ class TabularSynthesizer:
     # Backward compatibility with initial mock
     def generate_gaussian_samples(
         self,
-        count: Optional[int] = None,
-        sample_size: Optional[int] = None,
+        count: int | None = None,
+        sample_size: int | None = None,
         mean: float = 50.0,
         std: float = 10.0,
         epsilon: float = 0.5,
-    ) -> List[Dict[str, Any]]:
+    ) -> list[dict[str, Any]]:
         """Legacy helper for single-feature gaussian sampling."""
         n = count if count is not None else (sample_size if sample_size is not None else 10)
         rng = np.random.default_rng()

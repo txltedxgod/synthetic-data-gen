@@ -1,6 +1,7 @@
 """Integration tests for FastAPI endpoints."""
 
 from fastapi.testclient import TestClient
+
 from synth.api import app
 
 client = TestClient(app)
