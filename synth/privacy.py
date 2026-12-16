@@ -8,7 +8,9 @@ with calibrated sensitivity clipping and compositional privacy budgeting.
 from __future__ import annotations
 
 import math
-from typing import Any, Callable, List, Optional, TypeVar, Union
+from collections.abc import Callable
+from typing import Any, TypeVar
+
 import numpy as np
 
 T = TypeVar("T")
@@ -16,7 +18,6 @@ T = TypeVar("T")
 
 class BudgetExceededError(ValueError):
     """Raised when an operation requests more privacy budget than available."""
-    pass
 
 
 class PrivacyBudget:
@@ -90,10 +91,10 @@ class PrivacyBudget:
 
 
 def clip_bounds(
-    data: Union[float, np.ndarray],
+    data: float | np.ndarray,
     lower: float,
     upper: float,
-) -> Union[float, np.ndarray]:
+) -> float | np.ndarray:
     """Clips data to [lower, upper] to enforce bounded global sensitivity.
 
     Args:
@@ -118,7 +119,7 @@ class LaplaceMechanism:
         self,
         epsilon: float,
         sensitivity: float = 1.0,
-        rng: Optional[np.random.Generator] = None,
+        rng: np.random.Generator | None = None,
     ) -> None:
         if epsilon <= 0:
             raise ValueError(f"epsilon must be positive, got {epsilon}")
@@ -132,8 +133,8 @@ class LaplaceMechanism:
 
     def add_noise(
         self,
-        value: Union[float, int, np.ndarray],
-    ) -> Union[float, np.ndarray]:
+        value: float | np.ndarray,
+    ) -> float | np.ndarray:
         """Add Laplace noise to input value or array."""
         arr = np.asarray(value, dtype=float)
         noise = self.rng.laplace(loc=0.0, scale=self.scale, size=arr.shape)
@@ -155,7 +156,7 @@ class GaussianMechanism:
         epsilon: float,
         delta: float,
         sensitivity: float = 1.0,
-        rng: Optional[np.random.Generator] = None,
+        rng: np.random.Generator | None = None,
     ) -> None:
         if epsilon <= 0:
             raise ValueError(f"epsilon must be positive, got {epsilon}")
@@ -174,8 +175,8 @@ class GaussianMechanism:
 
     def add_noise(
         self,
-        value: Union[float, int, np.ndarray],
-    ) -> Union[float, np.ndarray]:
+        value: float | np.ndarray,
+    ) -> float | np.ndarray:
         """Add Gaussian noise calibrated to (epsilon, delta)."""
         arr = np.asarray(value, dtype=float)
         noise = self.rng.normal(loc=0.0, scale=self.sigma, size=arr.shape)
@@ -186,11 +187,11 @@ class GaussianMechanism:
 
 
 def exponential_mechanism(
-    candidates: List[T],
+    candidates: list[T],
     utility_fn: Callable[[T], float],
     sensitivity: float,
     epsilon: float,
-    rng: Optional[np.random.Generator] = None,
+    rng: np.random.Generator | None = None,
 ) -> T:
     """Exponential mechanism for differentially private selection over discrete candidates.
 

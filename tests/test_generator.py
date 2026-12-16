@@ -1,15 +1,12 @@
 """Unit tests for TabularSynthesizer with Differential Privacy."""
 
 import numpy as np
-import pytest
-
 from synth.generator import (
     SyntheticDataGenerator,
     TabularSynthesizer,
     _ensure_positive_semidefinite,
 )
 from synth.models import ColumnSpec, ColumnType
-from synth.privacy import PrivacyBudget
 
 
 def test_positive_semidefinite_projection():

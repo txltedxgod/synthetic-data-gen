@@ -1,5 +1,7 @@
 """Synthetic Data Generator package."""
 
+from synth.evaluator import FidelityEvaluator
+from synth.generator import SyntheticDataGenerator, TabularSynthesizer
 from synth.models import ColumnSpec, ColumnType, SynthesizeRequest, SynthesizeResponse
 from synth.privacy import (
     BudgetExceededError,
@@ -9,8 +11,6 @@ from synth.privacy import (
     clip_bounds,
     exponential_mechanism,
 )
-from synth.generator import TabularSynthesizer, SyntheticDataGenerator
-from synth.evaluator import FidelityEvaluator
 
 __all__ = [
     "BudgetExceededError",
@@ -20,9 +20,9 @@ __all__ = [
     "GaussianMechanism",
     "LaplaceMechanism",
     "PrivacyBudget",
-    "SyntheticDataGenerator",
     "SynthesizeRequest",
     "SynthesizeResponse",
+    "SyntheticDataGenerator",
     "TabularSynthesizer",
     "clip_bounds",
     "exponential_mechanism",

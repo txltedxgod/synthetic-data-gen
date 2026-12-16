@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from typing import Any, Dict, List
+from typing import Any
+
 import numpy as np
 
 from synth.models import EvaluateResponse
@@ -13,23 +14,23 @@ class FidelityEvaluator:
 
     def evaluate(
         self,
-        real_records: List[Dict[str, Any]],
-        synthetic_records: List[Dict[str, Any]],
+        real_records: list[dict[str, Any]],
+        synthetic_records: list[dict[str, Any]],
     ) -> EvaluateResponse:
         """Run fidelity metrics and privacy risk audit comparing real and synthetic data."""
         if not real_records or not synthetic_records:
             raise ValueError("Datasets cannot be empty")
 
         common_keys = sorted(
-            list(set(real_records[0].keys()).intersection(synthetic_records[0].keys()))
+            set(real_records[0].keys()).intersection(synthetic_records[0].keys())
         )
         if not common_keys:
             raise ValueError("No common columns found between real and synthetic records")
 
-        marginal_divergences: Dict[str, float] = {}
-        marginal_fidelities: List[float] = []
+        marginal_divergences: dict[str, float] = {}
+        marginal_fidelities: list[float] = []
 
-        numeric_cols: List[str] = []
+        numeric_cols: list[str] = []
 
         for key in common_keys:
             real_vals = [r[key] for r in real_records if r.get(key) is not None]
@@ -62,7 +63,7 @@ class FidelityEvaluator:
                 marginal_fidelities.append(1.0 - norm_diff)
             else:
                 # Categorical Total Variation Distance
-                all_cats = sorted(list(set([str(v) for v in real_vals + synth_vals])))
+                all_cats = sorted({str(v) for v in real_vals + synth_vals})
                 r_counts = np.array([real_vals.count(c) for c in all_cats], dtype=float)
                 s_counts = np.array([synth_vals.count(c) for c in all_cats], dtype=float)
 
