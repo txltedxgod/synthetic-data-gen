@@ -2,15 +2,38 @@
 
 [English](README.md) · [Українська](README.uk.md)
 
+[![CI](https://github.com/txltedxgod/synthetic-data-gen/actions/workflows/ci.yml/badge.svg)](https://github.com/txltedxgod/synthetic-data-gen/actions/workflows/ci.yml)
+![License: MIT](https://img.shields.io/badge/License-MIT-3DA639.svg)
+
 Генератор табличних синтетичних даних із диференційною приватністю (механізм Лапласа, багатовимірна гаусівська коваріація з проєкцією Higham PSD і `PrivacyBudget`) та оцінкою якості поверх **FastAPI**.
+
+## Ключові особливості
+
+- **Чітка структура на Python** — основні компоненти зосереджені в `.ruff_cache/ (0.17.5, CACHEDIR.TAG)`.
+- **Автоматична перевірка** — локальні тести та GitHub Actions CI.
+- **HTTP API** — надає `6` маршрутів, зокрема `GET /healthz`.
 
 ---
 
 ## Архітектура
 
-- **Синтезатор (`synth/generator.py`)**: Оцінює категоріальні розподіли з шумом Лапласа та числові коваріаційні матриці з проєкцією на додатно визначені матриці.
-- **Оцінювач (`synth/evaluator.py`)**: Обчислює метрики схожості (KS-тест та Total Variation Distance) між реальними й синтетичними записами.
-- **API (`synth/api.py`)**: Ендпоїнти `/health`, `POST /api/v1/synthesize` і `POST /api/v1/evaluate` (та демо-маршрут `GET /api/v1/generate`).
+```mermaid
+flowchart LR
+    CLI[Клієнт / HTTP] --> API[FastAPI / Точка входу]
+    API --> SVC[Основна логіка та сховище]
+```
+
+## Структура проєкту
+
+```text
+.ruff_cache/ (0.17.5, CACHEDIR.TAG)
+Dockerfile
+docker-compose.yml
+pyproject.toml
+requirements.txt
+synth/ (__init__.py, api.py, evaluator.py, generator.py...)
+tests/ (test_api.py, test_evaluator.py, test_generator.py, test_privacy.py)
+```
 
 ## Швидкий старт
 
@@ -25,10 +48,18 @@ uvicorn synth.api:app --host 0.0.0.0 --port 8000
 docker compose up --build
 ```
 
-## Тестування та лінтинг
+## Ендпоїнти API
+
+- `GET /healthz`
+- `POST /api/v1/synthesize`
+- `POST /api/v1/evaluate`
+- `GET /api/v1/privacy/budget`
+- `POST /api/v1/privacy/reset`
+- `GET /api/v1/generate`
+
+## Тестування
 
 ```bash
-pip install -r requirements.txt pytest ruff httpx
 ruff check .
 pytest -v tests/
 ```
